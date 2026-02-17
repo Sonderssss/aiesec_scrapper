@@ -6,9 +6,10 @@ load_dotenv()
 
 # Load the token from .env
 token = os.getenv("ACCESS_TOKEN")
+url = os.getenv("AIESEC_URL")
 
 # GraphQL endpoint
-url = "https://gis-api.aiesec.org/graphql"
+url = url
 
 # GraphQL query to search opportunities
 query = """
