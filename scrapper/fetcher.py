@@ -4,36 +4,36 @@ from scrapper.config import GRAPHQL_ENDPOINT, DEFAULT_HEADERS
 def build_query(country: str, page: int = 1, per_page: int = 50) -> str:
     """Build GraphQL query with country filter."""
     """Constructs query string"""
-    return """
-    query {
+    return f"""
+    query {{
       allOpportunity(
-        filters: {
-          host_lc_country: "%s"
-        }
-        page: %d
-        per_page: %d
-      ) {
-        data {
+        filters: {{
+          host_lc_country: "{country}"
+        }}
+        page: {page}
+        per_page: {per_page}
+      ) {{
+        data {{
           id
           title
-          programmes {
+          programmes {{
             id
             short_name
-          }
-          host_lc {
+          }}
+          host_lc {{
             name
             country
-          }
+          }}
           duration
-        }
-        paging {
+        }}
+        paging {{
           total_items
           total_pages
           current_page
-        }
-      }
-    }
-    """ % (country, page, per_page)
+        }}
+      }}
+    }}
+    """
 
 def fetch_opportunities(country: str, page: int = 1, per_page: int = 50) -> dict:
     """Fetch opportunities for a given country."""
