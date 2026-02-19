@@ -1,4 +1,5 @@
 import requests
+from scrapper.config import GRAPHQL_ENDPOINT, DEFAULT_HEADERS
 
 def build_query(country: str, page: int = 1, per_page: int = 50) -> str:
     """Build GraphQL query with country filter."""
@@ -33,3 +34,16 @@ def build_query(country: str, page: int = 1, per_page: int = 50) -> str:
       }
     }
     """ % (country, page, per_page)
+
+def fetch_opportunities(country: str, page: int = 1, per_page: int = 50) -> dict:
+    """Fetch opportunities for a given country."""
+    query = build_query(country, page, per_page)
+    
+    response = requests.post(
+        GRAPHQL_ENDPOINT,
+        json={"query": query},
+        headers=DEFAULT_HEADERS
+    )
+    
+    response.raise_for_status()
+    return response.json()
