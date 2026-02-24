@@ -1,3 +1,4 @@
+import sys
 from scrapper.fetcher import fetch_all_opportunities
 from scrapper.parser import parse_opportunities, to_sheet_rows
 from scrapper.google_sheets import write_data
@@ -5,12 +6,15 @@ from scrapper.utils.validator import validate_country, get_country_suggestions
 from scrapper.utils.logger import logger
 
 
-def main():
-    """Main entry point for the AIESEC opportunity scraper."""
-    print("\n=== AIESEC Opportunity Scraper ===")
-    print("Fetch opportunities and save to Google Sheets\n")
-    
-    # Get country input from user
+def get_country_from_args():
+    """Get country from command-line arguments."""
+    if len(sys.argv) > 1:
+        return " ".join(sys.argv[1:])
+    return None
+
+
+def get_country_interactive():
+    """Get country from user input."""
     while True:
         country_input = input("Enter country to search for opportunities: ").strip()
         
@@ -21,14 +25,33 @@ def main():
         is_valid, result = validate_country(country_input)
         
         if is_valid:
-            country = result
-            print(f"Searching for opportunities in: {country}")
-            break
+            return result
         else:
             print(f"Error: {result}")
             suggestions = get_country_suggestions(country_input)
             if suggestions:
                 print(f"Did you mean: {', '.join(suggestions)}?")
+
+
+def main():
+    """Main entry point for the AIESEC opportunity scraper."""
+    print("\n=== AIESEC Opportunity Scraper ===")
+    print("Fetch opportunities and save to Google Sheets\n")
+    
+    # Get country from args or interactive input
+    country_input = get_country_from_args()
+    
+    if country_input:
+        is_valid, result = validate_country(country_input)
+        if is_valid:
+            country = result
+        else:
+            print(f"Error: {result}")
+            return
+    else:
+        country = get_country_interactive()
+    
+    print(f"Searching for opportunities in: {country}")
     
     # Fetch opportunities
     logger.info(f"Fetching opportunities for {country}...")
